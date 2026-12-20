@@ -59,6 +59,8 @@ On first launch, the Settings window opens so you can pick a save folder and hot
 2. Press a capture hotkey, or use the tray menu (right-click the tray icon).
 3. For a region, drag an area. Then annotate it with the toolbar, or save, copy or close it.
 
+Saved screenshots are numbered in the save folder: `screenshot01.png`, `screenshot02.png`, and so on. Each new one takes the next number after the highest already in the folder, so existing files are never overwritten.
+
 Tray icon: right-click for the menu, double-click to open Settings.
 
 ### Region editor shortcuts

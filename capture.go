@@ -8,7 +8,6 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
-	"strconv"
 	"time"
 	"unsafe"
 )
@@ -93,15 +92,21 @@ func savePNG(dir string, img *image.RGBA) (string, error) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return "", err
 	}
-	base := "Screenshot_" + time.Now().Format("2006-01-02_15-04-05")
-	for i := 1; ; i++ {
-		name := base + ".png"
-		if i > 1 {
-			name = base + "_" + strconv.Itoa(i) + ".png"
-		}
-		path := filepath.Join(dir, name)
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return "", err
+	}
+	names := make([]string, 0, len(entries))
+	for _, e := range entries {
+		names = append(names, e.Name())
+	}
+	n := nextShotNumber(names)
+	for {
+		path := filepath.Join(dir, shotFileName(n))
+		// O_EXCL never overwrites: if the number was taken meanwhile, try the next.
 		f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 		if os.IsExist(err) {
+			n++
 			continue
 		}
 		if err != nil {
