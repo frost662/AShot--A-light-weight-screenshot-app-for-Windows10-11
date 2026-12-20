@@ -224,3 +224,24 @@ func hiddenCmd(name string, args ...string) *exec.Cmd {
 	cmd.SysProcAttr = &syscall.SysProcAttr{HideWindow: true, CreationFlags: 0x08000000}
 	return cmd
 }
+
+// foundUpdate is the newest version seen by the background check. It is set
+// before wmUpdateFound is posted to the main window.
+var foundUpdate updateInfo
+
+// autoCheckUpdates checks for a new version shortly after start, then once a
+// day. After a failed check (no internet, say) it tries again within an hour.
+func autoCheckUpdates() {
+	time.Sleep(30 * time.Second)
+	for {
+		wait := 24 * time.Hour
+		u, found, err := checkForUpdate()
+		if err != nil {
+			wait = time.Hour
+		} else if found {
+			foundUpdate = u
+			call(pPostMessage, mainWnd, wmUpdateFound, 0, 0)
+		}
+		time.Sleep(wait)
+	}
+}

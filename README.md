@@ -43,7 +43,7 @@
 - **Start with Windows**, optional.
 - **Small and fast:** a single native executable with no dependencies and no installer required. It sits in the system tray and uses almost no resources while idle.
 - **Updates:** Check for updates from the tray menu or Settings. The new version is downloaded from this project's GitHub releases.
-- **Private:** AShot collects no data. Its only network use is the update check, which runs only when you ask for it.
+- **Private:** AShot collects no data. Its only network use is the update check, which contacts GitHub shortly after start and then once a day.
 
 ## Installation
 
@@ -79,7 +79,9 @@ Inside text: Enter starts a new line, Ctrl+Enter or Esc finishes, Delete removes
 There are two ways to update:
 
 - **Update file.** Download `AShot-Update v<version>.exe` from the latest GitHub release and run it. It replaces the installed AShot with that version and starts it. AShot must be installed first with `AShot-Setup`.
-- **In the app.** Right-click the tray icon and choose **Check for updates**, or use the button in **Settings**. AShot looks for the newest `AShot-Update v<version>.exe` on the latest release, asks before downloading it, replaces the running file, and restarts itself. Nothing is checked in the background.
+- **In the app.** Right-click the tray icon and choose **Check for updates**, or use the button in **Settings**. AShot looks for the newest `AShot-Update v<version>.exe` on the latest release, asks before downloading it, replaces the running file, and restarts itself.
+
+AShot also checks shortly after it starts and then once a day. When a newer version is out, a tray notification appears once for that version.
 
 If AShot is installed somewhere that needs administrator rights, it can't replace itself. It saves the new version to your Downloads folder instead, and you run that file to update.
 

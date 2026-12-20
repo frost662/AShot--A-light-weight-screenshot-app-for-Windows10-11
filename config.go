@@ -16,6 +16,9 @@ type Config struct {
 	Notify    bool      `json:"notify"`
 	Keys      [3]Hotkey `json:"keys"`  // full screen, region, active window
 	Theme     int       `json:"theme"` // 0 = neon, 1 = white
+	// NotifiedVersion is the newest update the user was told about, so the
+	// notification is shown once per version.
+	NotifiedVersion string `json:"notifiedVersion"`
 }
 
 // No folder and no hotkeys are assumed: the user picks both in Settings.

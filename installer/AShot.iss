@@ -4,7 +4,7 @@
 #define MyAppName "AShot"
 ; build_installer.bat passes the version read from version.go.
 #ifndef MyAppVersion
-  #define MyAppVersion "2.0.0"
+  #define MyAppVersion "2.2.0"
 #endif
 #define MyAppPublisher "AShot"
 #define MyAppExe "AShot.exe"

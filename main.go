@@ -17,6 +17,7 @@ const (
 	clsMain        = "AShotMain"
 	wmTray         = wmApp + 1
 	wmShowSettings = wmApp + 2
+	wmUpdateFound  = wmApp + 3
 
 	hkBase = 1   // hotkey ids 1..3: full screen, region, active window
 	hkEsc  = 100 // temporary Esc hotkey while the region overlay is open
@@ -77,6 +78,7 @@ func main() {
 	wmTaskbarCreated = uint32(call(pRegisterWindowMessage, uintptr(unsafe.Pointer(u16("TaskbarCreated")))))
 
 	addTray()
+	go autoCheckUpdates()
 	if bad := registerHotkeys(); len(bad) > 0 {
 		balloon("Shortcut already in use", strings.Join(bad, ", "))
 	}
@@ -122,6 +124,14 @@ func mainProc(hwnd, m, wp, lp uintptr) uintptr {
 		return 0
 	case wmShowSettings:
 		showSettings()
+		return 0
+	case wmUpdateFound:
+		// Tell the user once per version, from the UI thread.
+		if v := foundUpdate.Version; v != "" && cfg.NotifiedVersion != v {
+			cfg.NotifiedVersion = v
+			saveConfig()
+			balloon("Update available", "AShot v"+v+" is ready. Right-click the tray icon and choose Check for updates to install it.")
+		}
 		return 0
 	case wmDestroy:
 		call(pPostQuitMessage, 0)
