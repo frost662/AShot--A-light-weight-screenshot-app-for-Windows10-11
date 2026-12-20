@@ -2,7 +2,10 @@
 ; Compile with build_installer.bat, or open this file in Inno Setup and press F9.
 
 #define MyAppName "AShot"
-#define MyAppVersion "1.0.0"
+; build_installer.bat passes the version read from version.go.
+#ifndef MyAppVersion
+  #define MyAppVersion "2.0.0"
+#endif
 #define MyAppPublisher "AShot"
 #define MyAppExe "AShot.exe"
 
@@ -12,7 +15,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppVerName={#MyAppName} {#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-DefaultDirName={autopf}\{#MyAppName}
+DefaultDirName={localappdata}\Programs\{#MyAppName}
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 UninstallDisplayName={#MyAppName}
@@ -23,7 +26,8 @@ OutputBaseFilename=AShot-Setup-{#MyAppVersion}
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
+; Installed per user so the app can update itself in place without administrator rights.
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 

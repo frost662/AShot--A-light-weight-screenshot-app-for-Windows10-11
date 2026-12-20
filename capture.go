@@ -49,35 +49,12 @@ func (g *grab) free() {
 	call(pDeleteDC, g.dc)
 }
 
-// fromScreen copies the desktop rectangle into the grab, optionally with the mouse cursor.
-func (g *grab) fromScreen(cursor bool) {
+// fromScreen copies the desktop rectangle into the grab. The mouse cursor is
+// never included, so screenshots show only what is under it.
+func (g *grab) fromScreen() {
 	sdc := call(pGetDC, 0)
 	call(pBitBlt, g.dc, 0, 0, uintptr(g.w), uintptr(g.h), sdc, uintptr(g.x), uintptr(g.y), srcCopy|captureBlt)
 	call(pReleaseDC, 0, sdc)
-	if cursor {
-		g.drawCursor()
-	}
-}
-
-func (g *grab) drawCursor() {
-	ci := cursorInfo{cbSize: uint32(unsafe.Sizeof(cursorInfo{}))}
-	if call(pGetCursorInfo, uintptr(unsafe.Pointer(&ci))) == 0 || ci.flags&1 == 0 {
-		return
-	}
-	var ii iconInfo
-	if call(pGetIconInfo, ci.hCursor, uintptr(unsafe.Pointer(&ii))) == 0 {
-		return
-	}
-	call(pDrawIconEx, g.dc,
-		uintptr(ci.pt.x-int32(ii.xHotspot)-g.x),
-		uintptr(ci.pt.y-int32(ii.yHotspot)-g.y),
-		ci.hCursor, 0, 0, 0, 0, 3)
-	if ii.hbmMask != 0 {
-		call(pDeleteObject, ii.hbmMask)
-	}
-	if ii.hbmColor != 0 {
-		call(pDeleteObject, ii.hbmColor)
-	}
 }
 
 // dimmed returns a copy of the grab at roughly 60% brightness (used behind the selection).

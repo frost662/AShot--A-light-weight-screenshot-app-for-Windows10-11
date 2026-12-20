@@ -27,6 +27,7 @@ const (
 	cmdOpen     = 1004
 	cmdSettings = 1005
 	cmdExit     = 1006
+	cmdUpdate   = 1007
 )
 
 var (
@@ -42,6 +43,10 @@ func init() {
 }
 
 func main() {
+	if selfIsUpdater() {
+		runUpdater()
+		return
+	}
 	setDPIAware()
 	hInst = call(pGetModuleHandle, 0)
 
@@ -53,6 +58,7 @@ func main() {
 		}
 		return
 	}
+	cleanupOldExe()
 
 	call(pCoInitializeEx, 0, 2) // needed by the folder picker
 	haveConfig := loadConfig()
@@ -152,7 +158,7 @@ func captureFull() {
 	if g == nil {
 		return
 	}
-	g.fromScreen(cfg.Cursor)
+	g.fromScreen()
 	img := g.image(image.Rect(0, 0, int(vw), int(vh)))
 	g.free()
 	output(img)
@@ -175,7 +181,7 @@ func captureActive() {
 	if g == nil {
 		return
 	}
-	g.fromScreen(cfg.Cursor)
+	g.fromScreen()
 	img := g.image(image.Rect(0, 0, int(g.w), int(g.h)))
 	g.free()
 	output(img)
@@ -265,6 +271,7 @@ func showMenu() {
 	}
 	add(open, cmdOpen, "Open screenshots folder")
 	add(0, cmdSettings, "Settings...")
+	add(0, cmdUpdate, "Check for updates")
 	add(0x800, 0, "")
 	add(0, cmdExit, "Exit")
 
@@ -286,6 +293,8 @@ func showMenu() {
 		call(pShellExecute, 0, uintptr(unsafe.Pointer(u16("open"))), uintptr(unsafe.Pointer(u16(cfg.Folder))), 0, 0, 1)
 	case cmdSettings:
 		showSettings()
+	case cmdUpdate:
+		checkUpdates()
 	case cmdExit:
 		call(pDestroyWindow, mainWnd)
 	}

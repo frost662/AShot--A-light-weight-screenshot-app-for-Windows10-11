@@ -85,7 +85,7 @@ func startRegion() {
 	if g == nil {
 		return
 	}
-	g.fromScreen(cfg.Cursor)
+	g.fromScreen()
 	cv := &canvas{pix: unsafe.Slice((*byte)(g.bits), int(vw)*int(vh)*4), w: int(vw), h: int(vh)}
 	s := &regionState{bright: g, ed: newEditor(cv, int(dpi))}
 	rs = s

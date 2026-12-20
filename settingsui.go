@@ -49,11 +49,12 @@ const (
 	idTabOpt = 2
 	idFolder = 10
 	idKey0   = 20 // 20..22
-	idTog0   = 30 // 30..34
+	idTog0   = 30 // 30..33
 	idThemeA = 40
 	idThemeB = 41
 	idCancel = 50
 	idSave   = 51
+	idUpdate = 52
 	idClose  = 60
 )
 
@@ -63,6 +64,7 @@ const (
 	sBrowse
 	sSave
 	sCancel
+	sUpdate
 )
 
 // Text alignment inside a rectangle.
@@ -84,15 +86,16 @@ type sItem struct {
 }
 
 type setModel struct {
-	k       float32
-	W, H    int
-	page    int
-	folder  string
-	toggles [5]bool // save file, clipboard, cursor, notify, start with Windows
-	keys    [3]Hotkey
-	theme   int
-	capture int // key box waiting for a key press, -1 for none
-	hover   int // widget id under the mouse, 0 for none
+	k        float32
+	W, H     int
+	page     int
+	folder   string
+	toggles  [4]bool // save file, clipboard, notify, start with Windows
+	keys     [3]Hotkey
+	theme    int
+	capture  int  // key box waiting for a key press, -1 for none
+	hover    int  // widget id under the mouse, 0 for none
+	checking bool // an update check is running
 }
 
 func newSetModel(k float32) *setModel {
@@ -116,6 +119,11 @@ func (m *setModel) layout() (cards []irect, items []sItem) {
 	add(idClose, m.R(412, 18, 436, 42), "")
 	add(idCancel, m.R(252, 362, 340, 398), "Cancel")
 	add(idSave, m.R(348, 362, 436, 398), "Save")
+	label := "Check for updates"
+	if m.checking {
+		label = "Checking..."
+	}
+	add(idUpdate, m.R(24, 362, 176, 398), label)
 
 	if m.page == 0 {
 		cards = []irect{m.R(24, 108, 436, 192), m.R(24, 204, 436, 350)}
@@ -127,23 +135,22 @@ func (m *setModel) layout() (cards []irect, items []sItem) {
 		return
 	}
 
-	cards = []irect{m.R(24, 108, 436, 248), m.R(24, 256, 436, 312), m.R(24, 320, 436, 352)}
-	labels := [5]string{
+	cards = []irect{m.R(24, 108, 436, 222), m.R(24, 234, 436, 298), m.R(24, 312, 436, 352)}
+	labels := [4]string{
 		"Save to a PNG file",
 		"Copy to the clipboard",
-		"Include the mouse cursor",
 		"Show a notification after each capture",
 		"Start AShot when I sign in to Windows",
 	}
 	for i, l := range labels {
 		y := 130 + 28*float32(i)
-		if i == 4 {
-			y = 278 // APPS card
+		if i == 3 {
+			y = 262 // APPS card
 		}
 		add(idTog0+i, m.R(32, y, 428, y+28), l)
 	}
-	add(idThemeA, m.R(240, 324, 326, 348), themes[0].name)
-	add(idThemeB, m.R(330, 324, 420, 348), themes[1].name)
+	add(idThemeA, m.R(240, 318, 326, 346), themes[0].name)
+	add(idThemeB, m.R(330, 318, 420, 346), themes[1].name)
 	return
 }
 
@@ -181,11 +188,13 @@ func (m *setModel) down(x, y int) int {
 		return sCancel
 	case id == idSave:
 		return sSave
+	case id == idUpdate:
+		return sUpdate
 	case id == idFolder:
 		return sBrowse
 	case id >= idKey0 && id < idKey0+3:
 		m.capture = id - idKey0
-	case id >= idTog0 && id < idTog0+5:
+	case id >= idTog0 && id < idTog0+4:
 		m.toggles[id-idTog0] = !m.toggles[id-idTog0]
 	case id == idThemeA:
 		m.theme = 0
@@ -260,6 +269,8 @@ func (m *setModel) draw(c *canvas) {
 		c.glass(float32(r.l), float32(r.t), float32(r.r), float32(r.b), rad, glassTint)
 	}
 	c.drawText(m.P(24), m.P(16), "AShot", m.P(20), true, 0, iconCol)
+	tw := getText("AShot", m.P(20), true, 0).w
+	c.drawText(m.P(24+8)+tw, m.P(23), "v"+appVersion, m.P(12), false, 0, iconCol.withA(0.5))
 	m.drawCardText(c)
 	for _, it := range items {
 		m.drawItem(c, it)
@@ -322,8 +333,8 @@ func (m *setModel) drawCardText(c *canvas) {
 		return
 	}
 	m.textIn(c, m.R(40, 114, 420, 128), "OUTPUT", 11, true, dim, alL)
-	m.textIn(c, m.R(40, 262, 420, 276), "APPS", 11, true, dim, alL)
-	m.textIn(c, m.R(40, 322, 230, 350), "Theme", 14, false, iconCol, alL)
+	m.textIn(c, m.R(40, 240, 420, 254), "APPS", 11, true, dim, alL)
+	m.textIn(c, m.R(40, 318, 230, 346), "Theme", 14, false, iconCol, alL)
 }
 
 func textOn(active bool) clr {
@@ -415,7 +426,11 @@ func (m *setModel) drawItem(c *canvas, it sItem) {
 		}
 		m.textIn(c, irect{r.l + m.P(12), r.t, r.r - m.P(12), r.b}, text, 13, capturing, col, alL)
 
-	case it.id >= idTog0 && it.id < idTog0+5:
+	case it.id == idUpdate:
+		m.pill(c, r, rad, false, hov)
+		m.textIn(c, r, it.label, 14, false, ink, alC)
+
+	case it.id >= idTog0 && it.id < idTog0+4:
 		i := it.id - idTog0
 		if hov {
 			c.fillRRect(x0, y0, x1, y1, rad, solid(hoverFill))

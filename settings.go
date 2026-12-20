@@ -50,7 +50,7 @@ func createSettings() {
 // loadSettingsModel copies the saved configuration into the settings window.
 func loadSettingsModel(m *setModel) {
 	m.folder = cfg.Folder
-	m.toggles = [5]bool{cfg.SaveFile, cfg.Clipboard, cfg.Cursor, cfg.Notify, startupEnabled()}
+	m.toggles = [4]bool{cfg.SaveFile, cfg.Clipboard, cfg.Notify, startupEnabled()}
 	m.keys = cfg.Keys
 	m.theme = cfg.Theme
 	m.page, m.capture, m.hover = 0, -1, 0
@@ -99,13 +99,13 @@ func applySettings() {
 		}
 	}
 	cfg.Folder = folder
-	cfg.SaveFile, cfg.Clipboard, cfg.Cursor, cfg.Notify = m.toggles[0], m.toggles[1], m.toggles[2], m.toggles[3]
+	cfg.SaveFile, cfg.Clipboard, cfg.Notify = m.toggles[0], m.toggles[1], m.toggles[2]
 	cfg.Keys = m.keys
 	cfg.Theme = m.theme
 	if err := saveConfig(); err != nil {
 		msgBox("Settings are active but could not be saved to disk:\n\n" + err.Error())
 	}
-	setStartup(m.toggles[4])
+	setStartup(m.toggles[3])
 	hideSettings()
 }
 
@@ -175,6 +175,8 @@ func handleSetAction(a int) {
 		applySettings()
 	case sCancel:
 		hideSettings()
+	case sUpdate:
+		checkUpdates()
 	}
 }
 
@@ -188,6 +190,7 @@ func paintSettings(hwnd uintptr) {
 	bmp := call(pCreateDIBSection, hdc, uintptr(unsafe.Pointer(&bi)), 0, uintptr(unsafe.Pointer(&bits)), 0, 0)
 	if bmp != 0 && bits != nil {
 		cv := &canvas{pix: unsafe.Slice((*byte)(bits), w*h*4), w: w, h: h}
+		setM.checking = updateBusy.Load()
 		setM.draw(cv)
 		call(pGdiFlush)
 		mem := call(pCreateCompatibleDC, hdc)

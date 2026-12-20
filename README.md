@@ -42,11 +42,12 @@
 - **Neon or White theme**, switchable in Settings.
 - **Start with Windows**, optional.
 - **Small and fast:** a single native executable with no dependencies and no installer required. It sits in the system tray and uses almost no resources while idle.
-- **Private:** AShot makes no network connections and collects no data.
+- **Updates:** Check for updates from the tray menu or Settings. The new version is downloaded from this project's GitHub releases.
+- **Private:** AShot collects no data. Its only network use is the update check, which runs only when you ask for it.
 
 ## Installation
 
-**Option 1: installer.** Run `AShot-Setup-<version>.exe`. It installs to `Program Files\AShot`, adds Start Menu and optional desktop shortcuts, and removes the app cleanly.
+**Option 1: installer.** Run `AShot-Setup-<version>.exe`. It installs for your user account only (no administrator rights needed) to `%LocalAppData%\Programs\AShot`, adds Start Menu and optional desktop shortcuts, and removes the app cleanly.
 
 **Option 2: portable.** Copy `AShot.exe` anywhere and run it.
 
@@ -73,6 +74,15 @@ Tray icon: right-click for the menu, double-click to open Settings.
 
 Inside text: Enter starts a new line, Ctrl+Enter or Esc finishes, Delete removes the selected text, and the arrow keys nudge it (Shift moves 10 px).
 
+## Updates
+
+There are two ways to update:
+
+- **Update file.** Download `AShot-Update v<version>.exe` from the latest GitHub release and run it. It replaces the installed AShot with that version and starts it. AShot must be installed first with `AShot-Setup`.
+- **In the app.** Right-click the tray icon and choose **Check for updates**, or use the button in **Settings**. AShot looks for the newest `AShot-Update v<version>.exe` on the latest release, asks before downloading it, replaces the running file, and restarts itself. Nothing is checked in the background.
+
+If AShot is installed somewhere that needs administrator rights, it can't replace itself. It saves the new version to your Downloads folder instead, and you run that file to update.
+
 ## Configuration
 
 Settings are stored in `%AppData%\AShot\config.json`. Settings saved by earlier builds under the ShotLite name are read automatically.
@@ -87,7 +97,16 @@ go build -trimpath -ldflags="-s -w -H=windowsgui" -o AShot.exe .
 
 Run the tests on Linux or macOS with `go test .`, since the UI test suite is portable and the Windows layer is not.
 
-To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `installer\build_installer.bat`. The output goes to `installer\Output`.
+To build the release files, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `installer\build_installer.bat`. It reads the version from `version.go` and writes two files to `installer\Output`:
+
+- `AShot-Setup-<version>.exe`: the installer.
+- `AShot-Update v<version>.exe`: the app itself, named for the updater.
+
+## Releasing
+
+1. Set `appVersion` in `version.go` (for example `2.1.0`).
+2. Run `installer\build_installer.bat`.
+3. Create a GitHub release with tag `v<version>` and upload both files from `installer\Output`. The updater only looks for the `AShot-Update v<version>.exe` file.
 
 ## Project layout
 
@@ -98,6 +117,7 @@ To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php
 | `editor.go`, `annot.go`, `eyedrop.go`, `clip_text.go` | Region editor logic (portable) |
 | `ui.go`, `gfx.go`, `theme.go` | Software rendering of the editor and the glass UI (portable) |
 | `settingsui.go` | Settings window layout and drawing (portable) |
+| `version.go`, `update.go`, `update_win.go` | App version, update check and download, and self-update on Windows |
 | `*_test.go` | Tests for the portable editor, settings and eyedropper code |
 | `installer/` | Inno Setup script and build script |
 

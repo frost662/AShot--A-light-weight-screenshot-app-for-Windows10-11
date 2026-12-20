@@ -13,14 +13,13 @@ type Config struct {
 	Folder    string    `json:"folder"`
 	SaveFile  bool      `json:"saveFile"`
 	Clipboard bool      `json:"clipboard"`
-	Cursor    bool      `json:"cursor"`
 	Notify    bool      `json:"notify"`
 	Keys      [3]Hotkey `json:"keys"`  // full screen, region, active window
 	Theme     int       `json:"theme"` // 0 = neon, 1 = white
 }
 
 // No folder and no hotkeys are assumed: the user picks both in Settings.
-var cfg = Config{SaveFile: true, Clipboard: true, Cursor: true, Notify: true}
+var cfg = Config{SaveFile: true, Clipboard: true, Notify: true}
 
 func configPath() string {
 	d, err := os.UserConfigDir()

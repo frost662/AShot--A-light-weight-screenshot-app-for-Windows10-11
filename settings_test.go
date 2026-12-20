@@ -18,7 +18,7 @@ func TestSettingsRender(t *testing.T) {
 			m := newSetModel(1.25)
 			m.page = page
 			m.folder = `C:\Users\Frost\Pictures\screen`
-			m.toggles = [5]bool{true, true, true, true, false}
+			m.toggles = [4]bool{true, true, true, false}
 			m.keys = [3]Hotkey{{0, 0}, {hkCtrl | hkShift, 'Z'}, {0, 0}}
 			m.theme = th
 			m.capture = -1
