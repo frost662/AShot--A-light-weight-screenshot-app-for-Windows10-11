@@ -245,6 +245,9 @@ func (s *regionState) act(kind int) {
 		return
 	}
 	switch kind {
+	case actOCR:
+		closeRegion()
+		startOCR(img)
 	case actDefault:
 		closeRegion()
 		output(img)

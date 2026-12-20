@@ -18,6 +18,7 @@ const (
 	wmTray         = wmApp + 1
 	wmShowSettings = wmApp + 2
 	wmUpdateFound  = wmApp + 3
+	wmOCRDone      = wmApp + 4
 
 	hkBase = 1   // hotkey ids 1..3: full screen, region, active window
 	hkEsc  = 100 // temporary Esc hotkey while the region overlay is open
@@ -124,6 +125,9 @@ func mainProc(hwnd, m, wp, lp uintptr) uintptr {
 		return 0
 	case wmShowSettings:
 		showSettings()
+		return 0
+	case wmOCRDone:
+		finishOCR()
 		return 0
 	case wmUpdateFound:
 		// Tell the user once per version, from the UI thread.

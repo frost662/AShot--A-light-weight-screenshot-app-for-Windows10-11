@@ -33,6 +33,7 @@ const (
 	bSave    = 32
 	bClose   = 33
 	bDone    = 34
+	bOCR     = 35
 	cBrush0  = 40 // + brush type
 	cOutline = 50
 	cFilled  = 51
@@ -53,6 +54,7 @@ const (
 	actSave
 	actSaveAs
 	actClose
+	actOCR // copy the text in the screenshot
 )
 
 // Mouse modes.
@@ -561,7 +563,7 @@ func (e *editor) build() {
 	vy := iclamp(sr.t, 0, imax(0, e.H-vh))
 	e.vb = irect{vx, vy, vx + vw, vy + vh}
 
-	hitems := []item{{bSaveAs, false}, {bCopy, false}, {bSave, false}, {0, true}, {bClose, false}, {bDone, false}}
+	hitems := []item{{bOCR, false}, {bSaveAs, false}, {bCopy, false}, {bSave, false}, {0, true}, {bClose, false}, {bDone, false}}
 	hw := 2 * pad
 	for _, it := range hitems {
 		if it.sep {
@@ -593,7 +595,7 @@ func (e *editor) build() {
 		tSelect: "Select / move (V)", tBrush: "Brush (B)", tLine: "Line (L)", tArrow: "Arrow (A)",
 		tRect: "Rectangle (R)", tEllipse: "Ellipse (O)", tText: "Text (T)", tMosaic: "Blur / mosaic (M)",
 		tEraser: "Eraser (E)", tEyedrop: "Pick colour from screenshot (I)", bColor: "Colour", bUndo: "Undo (Ctrl+Z)", bRedo: "Redo (Ctrl+Y)",
-		bSaveAs: "Save as...", bCopy: "Copy (Ctrl+C)", bSave: "Save (Ctrl+S)", bClose: "Close (Esc)",
+		bOCR: "Copy text from screenshot (X)", bSaveAs: "Save as...", bCopy: "Copy (Ctrl+C)", bSave: "Save (Ctrl+S)", bClose: "Close (Esc)",
 		bDone: "Done (Enter)",
 	}
 	y := e.vb.t + pad
@@ -1149,6 +1151,8 @@ func (e *editor) press(w widget, x, y int) {
 		e.undo()
 	case w.id == bRedo:
 		e.redo()
+	case w.id == bOCR:
+		e.action = actOCR
 	case w.id == bSaveAs:
 		e.action = actSaveAs
 	case w.id == bCopy:
@@ -1391,6 +1395,10 @@ func (e *editor) shortcut(c rune) {
 	m := map[rune]int{'v': tSelect, 'b': tBrush, 'l': tLine, 'a': tArrow, 'r': tRect, 'o': tEllipse, 't': tText, 'm': tMosaic, 'e': tEraser, 'i': tEyedrop}
 	if c >= 'A' && c <= 'Z' {
 		c += 32
+	}
+	if c == 'x' {
+		e.action = actOCR
+		return
 	}
 	if t, ok := m[c]; ok {
 		e.setTool(t)

@@ -36,6 +36,7 @@
   - Shapes: line, arrow, rectangle and ellipse, outlined or filled.
   - Text that can be typed, edited, moved, resized, nudged and restyled afterwards (font, bold, shadow, size, colour, opacity). Ctrl+V pastes text.
   - Blur and mosaic, an eraser, and undo and redo.
+  - **Copy text (OCR):** press `X` or the toolbar button to copy the text in the screenshot to the clipboard. It uses the text recognition built into Windows 10 and 11, so no extra files are needed.
   - A colour wheel, quick swatches and an eyedropper that picks a colour from the screenshot.
 - **Output your way:** save PNG files to a folder of your choice, copy to the clipboard, or both.
 - **Your hotkeys:** nothing is bound by default. Record any shortcut in Settings.
@@ -68,6 +69,7 @@ Tray icon: right-click for the menu, double-click to open Settings.
 | Key | Action |
 | --- | --- |
 | `V` `B` `L` `A` `R` `O` `T` `M` `E` `I` | Select, brush, line, arrow, rectangle, ellipse, text, mosaic, eraser, eyedropper |
+| `X` | Copy the text in the screenshot (OCR) |
 | Enter | Done (does what Settings say) |
 | Ctrl+C / Ctrl+S | Copy / save |
 | Ctrl+Z / Ctrl+Y | Undo / redo |

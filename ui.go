@@ -458,6 +458,18 @@ func (e *editor) drawIcon(dst *canvas, w *widget, cx, cy, s float32, col clr) {
 		dst.line(ex, ey+0.8*s, ex+3.4*f*s, ey-2.2*s, lw, col)
 	case id == bSaveAs:
 		poly(true, -8, -5.5, -3, -5.5, -1.4, -3.5, 8, -3.5, 8, 6.5, -8, 6.5)
+	case id == bOCR:
+		// scan corners around two lines of text
+		L(-7, -7, -4, -7)
+		L(-7, -7, -7, -4)
+		L(4, -7, 7, -7)
+		L(7, -7, 7, -4)
+		L(-7, 4, -7, 7)
+		L(-7, 7, -4, 7)
+		L(4, 7, 7, 7)
+		L(7, 7, 7, 4)
+		L(-4, -2, 4, -2)
+		L(-4, 2, 2, 2)
 	case id == bCopy:
 		box(-3.5, -8, 7.5, 4, 2)
 		box(-7.5, -4, 3.5, 8, 2)
