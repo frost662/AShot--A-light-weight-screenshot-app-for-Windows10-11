@@ -1,0 +1,8 @@
+# built binaries and installer output
+*.exe
+installer/Output/
+# editor and OS junk
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

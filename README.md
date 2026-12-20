@@ -1,2 +1,110 @@
-# AShot--A-light-weight-screenshot-app-for-Windows10-11
-A light weight screenshot app for Windows10/11
+<p align="center">
+  <img src="logo.png" alt="AShot logo" width="140">
+</p>
+
+<h1 align="center">AShot</h1>
+
+<p align="center">
+  A light-weight screenshot tool for Windows 10 and 11.<br>
+  Capture, annotate and share in a few keystrokes.
+</p>
+
+<p align="center">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D6">
+  <img alt="Language" src="https://img.shields.io/badge/language-Go-00ADD8">
+  <img alt="Dependencies" src="https://img.shields.io/badge/dependencies-none-8B5CF6">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-22C55E">
+</p>
+
+---
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/settings-general.png" alt="AShot settings, General page" width="46%">
+  &nbsp;
+  <img src="docs/screenshots/settings-options.png" alt="AShot settings, Options page" width="46%">
+</p>
+
+<p align="center"><sub>Settings: the General page (save folder and hotkeys) and the Options page (output, startup and theme).</sub></p>
+
+## Features
+
+- **Three capture modes:** full screen across all monitors, a selected region, or the active window.
+- **Region editor** with a glass-style toolbar:
+  - Brushes: pen, calligraphy, highlighter, airbrush, spray and dashed.
+  - Shapes: line, arrow, rectangle and ellipse, outlined or filled.
+  - Text that can be typed, edited, moved, resized, nudged and restyled afterwards (font, bold, shadow, size, colour, opacity). Ctrl+V pastes text.
+  - Blur and mosaic, an eraser, and undo and redo.
+  - A colour wheel, quick swatches and an eyedropper that picks a colour from the screenshot.
+- **Output your way:** save PNG files to a folder of your choice, copy to the clipboard, or both.
+- **Your hotkeys:** nothing is bound by default. Record any shortcut in Settings.
+- **Neon or White theme**, switchable in Settings.
+- **Start with Windows**, optional.
+- **Small and fast:** a single native executable with no dependencies and no installer required. It sits in the system tray and uses almost no resources while idle.
+- **Private:** AShot makes no network connections and collects no data.
+
+## Installation
+
+**Option 1: installer.** Run `AShot-Setup-<version>.exe`. It installs to `Program Files\AShot`, adds Start Menu and optional desktop shortcuts, and removes the app cleanly.
+
+**Option 2: portable.** Copy `AShot.exe` anywhere and run it.
+
+On first launch, the Settings window opens so you can pick a save folder and hotkeys.
+
+## Usage
+
+1. Choose a save folder and record your hotkeys in **Settings**.
+2. Press a capture hotkey, or use the tray menu (right-click the tray icon).
+3. For a region, drag an area. Then annotate it with the toolbar, or save, copy or close it.
+
+Tray icon: right-click for the menu, double-click to open Settings.
+
+### Region editor shortcuts
+
+| Key | Action |
+| --- | --- |
+| `V` `B` `L` `A` `R` `O` `T` `M` `E` `I` | Select, brush, line, arrow, rectangle, ellipse, text, mosaic, eraser, eyedropper |
+| Enter | Done (does what Settings say) |
+| Ctrl+C / Ctrl+S | Copy / save |
+| Ctrl+Z / Ctrl+Y | Undo / redo |
+| Mouse wheel | Change the size of the current tool |
+| Esc or right-click | Cancel |
+
+Inside text: Enter starts a new line, Ctrl+Enter or Esc finishes, Delete removes the selected text, and the arrow keys nudge it (Shift moves 10 px).
+
+## Configuration
+
+Settings are stored in `%AppData%\AShot\config.json`. Settings saved by earlier builds under the ShotLite name are read automatically.
+
+## Building from source
+
+Requirements: [Go](https://go.dev/dl/) 1.24 or newer. Nothing else is needed for the app itself.
+
+```bat
+go build -trimpath -ldflags="-s -w -H=windowsgui" -o AShot.exe .
+```
+
+Run the tests on Linux or macOS with `go test .`, since the UI test suite is portable and the Windows layer is not.
+
+To build the installer, install [Inno Setup 6](https://jrsoftware.org/isinfo.php), then run `installer\build_installer.bat`. The output goes to `installer\Output`.
+
+## Project layout
+
+| Path | Contents |
+| --- | --- |
+| `main.go`, `region.go`, `settings.go` | Windows app: tray, hotkeys, region overlay and the settings window |
+| `win32.go`, `capture.go`, `clipboard_win.go`, `wintext.go` | Win32 bindings, screen capture, clipboard and GDI text |
+| `editor.go`, `annot.go`, `eyedrop.go`, `clip_text.go` | Region editor logic (portable) |
+| `ui.go`, `gfx.go`, `theme.go` | Software rendering of the editor and the glass UI (portable) |
+| `settingsui.go` | Settings window layout and drawing (portable) |
+| `*_test.go` | Tests for the portable editor, settings and eyedropper code |
+| `installer/` | Inno Setup script and build script |
+
+## Contributing
+
+Issues and pull requests are welcome. Please keep changes small and tested, and keep the portable code free of Windows-specific calls, so the test suite can run on any platform.
+
+## License
+
+Released under the [MIT License](LICENSE).
